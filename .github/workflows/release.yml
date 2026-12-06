@@ -1,10 +1,14 @@
-# Publie une nouvelle version : pousser un tag vX.Y.Z (identique à "version" dans package.json).
-# L'installateur Windows est fabriqué ici et attaché à la Release GitHub ; l'app installée la détecte toute seule.
+# Publie une nouvelle version dès que "version" change dans package.json sur main
+# (ou à la main : onglet Actions › Release Windows › Run workflow).
+# L'installateur Windows est fabriqué ici et attaché à la Release GitHub vX.Y.Z ;
+# l'app installée la détecte toute seule.
 name: Release Windows
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,16 +18,30 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Version déjà publiée ?
+        id: check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "$version" > /dev/null 2>&1; then
+            echo "La release $version existe déjà : rien à publier."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.check.outputs.skip != 'true'
         with:
           node-version: 22
           cache: npm
-      - name: Vérifier que le tag correspond à la version
-        shell: bash
-        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-      - run: npx electron-builder --win --publish always
+      - if: steps.check.outputs.skip != 'true'
+        run: npm ci
+      - if: steps.check.outputs.skip != 'true'
+        run: npm test
+      - if: steps.check.outputs.skip != 'true'
+        run: npm run build
+      - if: steps.check.outputs.skip != 'true'
+        run: npx electron-builder --win --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

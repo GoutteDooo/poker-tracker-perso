@@ -46,10 +46,10 @@ npm test        # tests
 
 ### Publier une version
 
-1. Mettre à jour `version` dans `package.json` (ex. `1.1.0`) et committer.
-2. Créer et pousser le tag correspondant : `git tag v1.1.0 && git push origin v1.1.0`.
-3. L'action GitHub « Release Windows » fabrique l'installateur et publie la Release ; les apps installées
-   la détectent toutes seules.
+1. Augmenter `version` dans `package.json` (ex. `1.1.0`), committer et pousser sur `main`.
+2. L'action GitHub « Release Windows » voit la nouvelle version, fabrique l'installateur et publie la
+   Release `v1.1.0` ; les apps installées la détectent toutes seules. (Elle se lance aussi à la main
+   depuis l'onglet Actions ; une version déjà publiée est ignorée.)
 
 ## Organisation du code
 
