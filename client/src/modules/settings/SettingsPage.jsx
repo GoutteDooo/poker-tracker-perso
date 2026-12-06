@@ -85,7 +85,26 @@ export default function SettingsPage() {
       </section>
 
       <Reschedule disabled={dirty} />
+      <About />
     </div>
+  );
+}
+
+function About() {
+  const { data: info } = useApi('/app/info');
+  if (!info) return null;
+  return (
+    <section className="card">
+      <h2>À propos</h2>
+      <dl className="about">
+        <dt>Version</dt><dd>{info.version}</dd>
+        <dt>Données</dt><dd><code>{info.dataFile}</code></dd>
+        {info.backupsDir && <><dt>Sauvegardes</dt><dd><code>{info.backupsDir}</code> <span className="muted small">(copie automatique à chaque mise à jour et une fois par jour, 15 conservées)</span></dd></>}
+      </dl>
+      {info.mode === 'desktop' && (
+        <p className="muted small">Les mises à jour s’installent automatiquement. Pour ouvrir le dossier des données : clic droit sur l’icône Poker Tracker dans la zone de notification.</p>
+      )}
+    </section>
   );
 }
 

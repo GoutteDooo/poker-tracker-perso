@@ -1,9 +1,15 @@
 {
   "name": "poker-tracker",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "App locale pour structurer son parcours poker : révisions espacées (FSRS), objectifs, journal de sessions, hand histories.",
+  "author": "GoutteDooo",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GoutteDooo/poker-tracker-perso.git"
+  },
+  "main": "electron/main.js",
   "engines": {
     "node": ">=22.13"
   },
@@ -11,18 +17,60 @@
     "dev": "concurrently -n api,web -c blue,green \"node --watch --disable-warning=ExperimentalWarning server/index.js\" \"vite\"",
     "build": "vite build",
     "start": "node --disable-warning=ExperimentalWarning server/index.js",
-    "test": "node --disable-warning=ExperimentalWarning --test \"server/**/*.test.js\" \"shared/**/*.test.js\""
+    "test": "node --disable-warning=ExperimentalWarning --test \"server/**/*.test.js\" \"shared/**/*.test.js\"",
+    "app": "vite build && electron .",
+    "dist": "vite build && electron-builder --win"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "express": "^5.3.0",
     "ts-fsrs": "^6.0.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.1.2",
     "concurrently": "^10.0.6",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.5",
     "vite": "^8.3.5"
+  },
+  "build": {
+    "appId": "com.gouttedooo.pokertracker",
+    "productName": "Poker Tracker",
+    "copyright": "GoutteDooo",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "server/**",
+      "shared/**",
+      "electron/**",
+      "build/icon.png",
+      "package.json",
+      "!**/*.test.js"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Poker Tracker",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Poker-Tracker-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "GoutteDooo",
+        "repo": "poker-tracker-perso",
+        "releaseType": "release"
+      }
+    ]
   }
 }

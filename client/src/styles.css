@@ -555,3 +555,6 @@ button.seq-chip:hover { border-color: var(--text); }
 .sim-table td, .sim-table th { border-top: 1px solid var(--border); border-bottom: none; padding: 8px 12px 8px 0; }
 .sim-table tbody tr:first-child td, .sim-table tbody tr:first-child th { border-top: none; }
 .notice.ok { background: var(--good-soft); color: var(--text); }
+.about { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 8px; }
+.about dt { color: var(--muted); }
+.about dd { margin: 0; word-break: break-all; }
