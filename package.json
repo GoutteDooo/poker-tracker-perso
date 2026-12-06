@@ -1,0 +1,28 @@
+{
+  "name": "poker-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "App locale pour structurer son parcours poker : révisions espacées (FSRS), objectifs, journal de sessions, hand histories.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"node --watch --disable-warning=ExperimentalWarning server/index.js\" \"vite\"",
+    "build": "vite build",
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"server/**/*.test.js\" \"shared/**/*.test.js\""
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "ts-fsrs": "^6.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.1.2",
+    "concurrently": "^10.0.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.5",
+    "vite": "^8.3.5"
+  }
+}
