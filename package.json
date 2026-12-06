@@ -1,6 +1,6 @@
 {
   "name": "poker-tracker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "App locale pour structurer son parcours poker : révisions espacées (FSRS), objectifs, journal de sessions, hand histories.",
@@ -69,7 +69,7 @@
         "provider": "github",
         "owner": "GoutteDooo",
         "repo": "poker-tracker-perso",
-        "releaseType": "release"
+        "releaseType": "draft"
       }
     ]
   }

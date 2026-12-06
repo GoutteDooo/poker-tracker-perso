@@ -41,7 +41,28 @@ jobs:
         run: npm test
       - if: steps.check.outputs.skip != 'true'
         run: npm run build
+      # La Release est créée d'abord en brouillon : electron-builder y dépose l'installateur, le .blockmap
+      # et latest.yml (indispensable aux mises à jour automatiques), puis on la publie.
+      - name: Créer la Release (brouillon)
+        if: steps.check.outputs.skip != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "${{ steps.check.outputs.version }}" --draft --target "$GITHUB_SHA" --title "Poker Tracker ${{ steps.check.outputs.version }}" --notes "Installer Poker-Tracker-Setup-*.exe. Les apps déjà installées se mettent à jour toutes seules."
       - if: steps.check.outputs.skip != 'true'
         run: npx electron-builder --win --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Vérifier les fichiers et publier la Release
+        if: steps.check.outputs.skip != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${{ steps.check.outputs.version }}"
+          assets="$(gh release view "$version" --json assets --jq '.assets[].name')"
+          echo "$assets"
+          for f in latest.yml "Poker-Tracker-Setup-${version#v}.exe" "Poker-Tracker-Setup-${version#v}.exe.blockmap"; do
+            grep -qxF "$f" <<< "$assets" || { echo "::error::Fichier manquant dans la Release : $f"; exit 1; }
+          done
+          gh release edit "$version" --draft=false --latest
